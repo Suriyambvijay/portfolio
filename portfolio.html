@@ -3,20 +3,21 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Suriya Vijay — CSE Engineer & Builder</title>
+<title>Suriya Vijay M B — Frontend &amp; Python Developer</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #080c14;
-    --bg2: #0e1523;
-    --bg3: #141d2f;
+    --bg: #070b12;
+    --bg2: #0d1422;
+    --bg3: #131d31;
     --accent: #00d4aa;
     --accent2: #0099ff;
     --gold: #f5c842;
     --text: #e8edf5;
-    --muted: #7a8ba8;
-    --border: rgba(0,212,170,0.15);
-    --card: rgba(14,21,35,0.8);
+    --muted: #7f91ae;
+    --border: rgba(0, 212, 170, 0.16);
+    --card: rgba(13, 20, 34, 0.78);
+    --glow: rgba(0, 212, 170, 0.14);
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -32,13 +33,33 @@
     overflow-x: hidden;
   }
 
-  /* CANVAS BACKGROUND */
+  /* 3D WEBGL CANVAS BACKGROUND */
   #bg-canvas {
     position: fixed;
     top: 0; left: 0;
     width: 100%; height: 100%;
     z-index: 0;
     pointer-events: none;
+  }
+
+  /* AMBIENT 3D DEPTH ORBS */
+  .ambient-glow {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(110px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.35;
+  }
+  .ambient-glow.one {
+    width: 420px; height: 420px;
+    background: radial-gradient(circle, rgba(0, 212, 170, 0.25), transparent 70%);
+    top: -120px; left: -100px;
+  }
+  .ambient-glow.two {
+    width: 480px; height: 480px;
+    background: radial-gradient(circle, rgba(0, 153, 255, 0.22), transparent 70%);
+    bottom: -140px; right: -120px;
   }
 
   /* NAV */
@@ -49,31 +70,32 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 1.2rem 4rem;
-    backdrop-filter: blur(20px);
-    background: rgba(8,12,20,0.7);
+    padding: 1.1rem 4rem;
+    backdrop-filter: blur(22px);
+    background: rgba(7, 11, 18, 0.72);
     border-bottom: 1px solid var(--border);
   }
 
   .nav-logo {
     font-family: 'Syne', sans-serif;
     font-weight: 800;
-    font-size: 1.3rem;
+    font-size: 1.25rem;
     letter-spacing: -0.02em;
     color: var(--text);
+    text-decoration: none;
   }
 
   .nav-logo span { color: var(--accent); }
 
   .nav-links {
     display: flex;
-    gap: 2.5rem;
+    gap: 2.1rem;
     list-style: none;
   }
 
   .nav-links a {
     font-family: 'DM Mono', monospace;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: var(--muted);
     text-decoration: none;
     letter-spacing: 0.08em;
@@ -83,38 +105,86 @@
 
   .nav-links a:hover { color: var(--accent); }
 
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
   .nav-cta {
     font-family: 'DM Mono', monospace;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--accent);
     border: 1px solid var(--accent);
-    padding: 0.55rem 1.3rem;
-    border-radius: 4px;
+    padding: 0.5rem 1.15rem;
+    border-radius: 5px;
     text-decoration: none;
-    transition: background 0.2s, color 0.2s;
+    transition: background 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
   }
 
-  .nav-cta:hover { background: var(--accent); color: var(--bg); }
+  .nav-cta:hover {
+    background: var(--accent);
+    color: var(--bg);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0, 212, 170, 0.25);
+  }
+
+  .nav-cta.solid {
+    background: rgba(0, 212, 170, 0.12);
+  }
 
   /* SECTIONS */
   section { position: relative; z-index: 1; }
+
+  /* 3D TILT BASE */
+  [data-tilt] {
+    transform-style: preserve-3d;
+    will-change: transform;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s, box-shadow 0.35s;
+    position: relative;
+  }
+
+  [data-tilt]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      360px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(0, 212, 170, 0.14),
+      transparent 60%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 1;
+  }
+
+  [data-tilt]:hover::after { opacity: 1; }
+
+  [data-tilt]:hover {
+    box-shadow: 0 24px 55px rgba(0, 0, 0, 0.45), 0 0 28px rgba(0, 212, 170, 0.12);
+  }
+
+  .z-pop { transform: translateZ(24px); }
+  .z-mid { transform: translateZ(14px); }
 
   /* HERO */
   #hero {
     min-height: 100vh;
     display: flex;
     align-items: center;
-    padding: 0 4rem;
-    padding-top: 5rem;
+    padding: 6rem 4rem 3rem;
+    perspective: 1400px;
   }
 
   .hero-inner {
-    max-width: 1100px;
+    max-width: 1140px;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1.08fr 0.92fr;
     gap: 4rem;
     align-items: center;
     width: 100%;
@@ -122,14 +192,14 @@
 
   .hero-tag {
     font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     color: var(--accent);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 1.5rem;
+    gap: 0.65rem;
+    margin-bottom: 1.4rem;
   }
 
   .hero-tag::before {
@@ -142,81 +212,152 @@
   .hero-name {
     font-family: 'Syne', sans-serif;
     font-weight: 800;
-    font-size: clamp(2.8rem, 5vw, 4.5rem);
-    line-height: 1.05;
+    font-size: clamp(2.8rem, 5vw, 4.4rem);
+    line-height: 1.03;
     letter-spacing: -0.03em;
-    margin-bottom: 0.3rem;
+    margin-bottom: 0.5rem;
   }
 
-  .hero-name .line2 { color: var(--accent); }
+  .hero-name .line2 {
+    background: linear-gradient(120deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
 
   .hero-sub {
     font-family: 'Syne', sans-serif;
     font-weight: 600;
-    font-size: 1.1rem;
+    font-size: 1.08rem;
     color: var(--muted);
-    margin-bottom: 1.8rem;
+    margin-bottom: 1.5rem;
     letter-spacing: 0.01em;
   }
 
   .hero-desc {
-    color: #8da0bc;
-    max-width: 480px;
-    margin-bottom: 2.5rem;
+    color: #93a6c4;
+    max-width: 500px;
+    margin-bottom: 2.2rem;
     font-weight: 300;
     font-size: 1rem;
   }
 
   .hero-btns {
     display: flex;
-    gap: 1rem;
+    gap: 0.9rem;
     flex-wrap: wrap;
   }
 
   .btn-primary {
-    background: var(--accent);
+    background: linear-gradient(135deg, var(--accent), #00b894);
     color: var(--bg);
     font-family: 'DM Mono', monospace;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     font-weight: 500;
-    padding: 0.9rem 2rem;
-    border-radius: 4px;
+    padding: 0.9rem 1.85rem;
+    border-radius: 5px;
     text-decoration: none;
-    transition: opacity 0.2s, transform 0.2s;
+    transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 10px 26px rgba(0, 212, 170, 0.22);
   }
 
-  .btn-primary:hover { opacity: 0.85; transform: translateY(-2px); }
+  .btn-primary:hover {
+    opacity: 0.92;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(0, 212, 170, 0.32);
+  }
 
   .btn-outline {
-    border: 1px solid rgba(122,139,168,0.4);
-    color: var(--muted);
+    border: 1px solid rgba(127, 145, 174, 0.4);
+    color: var(--text);
     font-family: 'DM Mono', monospace;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    padding: 0.9rem 2rem;
-    border-radius: 4px;
+    padding: 0.9rem 1.7rem;
+    border-radius: 5px;
     text-decoration: none;
-    transition: border-color 0.2s, color 0.2s;
+    transition: border-color 0.2s, color 0.2s, transform 0.2s, background 0.2s;
+    background: rgba(13, 20, 34, 0.5);
   }
 
-  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-outline:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
 
-  /* HERO RIGHT — code card */
+  /* HERO 3D STAGE */
+  .hero-3d-stage {
+    position: relative;
+    perspective: 1200px;
+    transform-style: preserve-3d;
+  }
+
+  .hero-orbit-ring {
+    position: absolute;
+    inset: -26px;
+    border-radius: 22px;
+    border: 1px dashed rgba(0, 212, 170, 0.22);
+    transform: translateZ(-35px) rotate(-2deg);
+    pointer-events: none;
+    animation: floatRing 8s ease-in-out infinite;
+  }
+
+  .hero-float-badge {
+    position: absolute;
+    z-index: 4;
+    background: rgba(13, 20, 34, 0.92);
+    border: 1px solid rgba(0, 212, 170, 0.35);
+    backdrop-filter: blur(12px);
+    padding: 0.55rem 0.9rem;
+    border-radius: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    box-shadow: 0 16px 35px rgba(0, 0, 0, 0.45);
+    transform: translateZ(45px);
+    pointer-events: none;
+  }
+
+  .hero-float-badge.top {
+    top: -16px;
+    right: -14px;
+    animation: floatBadge 5s ease-in-out infinite;
+  }
+
+  .hero-float-badge.bottom {
+    bottom: -16px;
+    left: -14px;
+    color: var(--gold);
+    border-color: rgba(245, 200, 66, 0.35);
+    animation: floatBadge 6s ease-in-out infinite reverse;
+  }
+
+  @keyframes floatRing {
+    0%, 100% { transform: translateZ(-35px) rotate(-2deg) translateY(0); }
+    50% { transform: translateZ(-35px) rotate(1deg) translateY(-8px); }
+  }
+
+  @keyframes floatBadge {
+    0%, 100% { transform: translateZ(45px) translateY(0); }
+    50% { transform: translateZ(45px) translateY(-6px); }
+  }
+
   .hero-card {
-    background: var(--bg2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    background: linear-gradient(145deg, rgba(16, 25, 42, 0.92), rgba(10, 16, 28, 0.94));
+    border: 1px solid rgba(0, 212, 170, 0.28);
+    border-radius: 14px;
     overflow: hidden;
     font-family: 'DM Mono', monospace;
-    font-size: 0.82rem;
+    font-size: 0.81rem;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
 
   .hero-card-bar {
-    background: var(--bg3);
-    padding: 0.7rem 1rem;
+    background: rgba(19, 29, 49, 0.95);
+    padding: 0.75rem 1rem;
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -235,11 +376,11 @@
   }
 
   .code-body {
-    padding: 1.4rem 1.6rem;
-    line-height: 2;
+    padding: 1.45rem 1.65rem;
+    line-height: 1.9;
   }
 
-  .c-gray { color: #556b87; }
+  .c-gray { color: #5f7594; }
   .c-purple { color: #c792ea; }
   .c-cyan { color: var(--accent); }
   .c-yellow { color: var(--gold); }
@@ -264,12 +405,15 @@
     padding: 2.2rem 4rem;
     display: flex;
     justify-content: center;
-    gap: 0;
-    background: var(--bg2);
+    background: rgba(13, 20, 34, 0.85);
+    backdrop-filter: blur(12px);
+    position: relative;
+    z-index: 1;
   }
 
   .stat-item {
     flex: 1;
+    max-width: 260px;
     text-align: center;
     padding: 0 2rem;
     position: relative;
@@ -303,7 +447,7 @@
 
   /* SECTION SHARED */
   .section-wrap {
-    max-width: 1100px;
+    max-width: 1140px;
     margin: 0 auto;
     padding: 6rem 4rem;
   }
@@ -314,7 +458,7 @@
     color: var(--accent);
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    margin-bottom: 1rem;
+    margin-bottom: 0.9rem;
     display: flex;
     align-items: center;
     gap: 0.6rem;
@@ -329,7 +473,7 @@
   .section-title {
     font-family: 'Syne', sans-serif;
     font-weight: 800;
-    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-size: clamp(1.9rem, 3.2vw, 2.7rem);
     letter-spacing: -0.03em;
     margin-bottom: 1rem;
     line-height: 1.1;
@@ -338,14 +482,14 @@
   /* ABOUT */
   .about-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1.05fr 0.95fr;
     gap: 4rem;
     align-items: start;
     margin-top: 3rem;
   }
 
   .about-text p {
-    color: #8da0bc;
+    color: #93a6c4;
     margin-bottom: 1.2rem;
     font-weight: 300;
   }
@@ -355,19 +499,19 @@
   .about-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
+    gap: 0.55rem;
     margin-top: 1.5rem;
   }
 
   .chip {
     font-family: 'DM Mono', monospace;
     font-size: 0.72rem;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     color: var(--accent);
-    border: 1px solid rgba(0,212,170,0.25);
-    background: rgba(0,212,170,0.06);
+    border: 1px solid rgba(0, 212, 170, 0.25);
+    background: rgba(0, 212, 170, 0.06);
     padding: 0.35rem 0.8rem;
-    border-radius: 3px;
+    border-radius: 4px;
   }
 
   .about-timeline {
@@ -379,7 +523,7 @@
   .tl-item {
     display: flex;
     gap: 1.2rem;
-    padding-bottom: 2rem;
+    padding-bottom: 1.8rem;
     position: relative;
   }
 
@@ -401,9 +545,8 @@
     background: var(--bg);
     flex-shrink: 0;
     margin-top: 0.2rem;
+    box-shadow: 0 0 12px rgba(0, 212, 170, 0.4);
   }
-
-  .tl-body {}
 
   .tl-year {
     font-family: 'DM Mono', monospace;
@@ -416,7 +559,7 @@
   .tl-title {
     font-family: 'Syne', sans-serif;
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 0.96rem;
     margin-bottom: 0.3rem;
   }
 
@@ -426,39 +569,86 @@
     font-weight: 300;
   }
 
-  /* SKILLS */
-  #skills { background: var(--bg2); }
+  /* EXPERIENCE */
+  #experience { background: rgba(13, 20, 34, 0.72); }
 
+  .exp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 3rem;
+    perspective: 1200px;
+  }
+
+  .exp-card {
+    background: linear-gradient(160deg, rgba(17, 26, 44, 0.92), rgba(8, 12, 20, 0.95));
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .exp-card:hover { border-color: rgba(0, 212, 170, 0.45); }
+
+  .exp-period {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .exp-role {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.12rem;
+    line-height: 1.3;
+  }
+
+  .exp-org {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--accent);
+  }
+
+  .exp-desc {
+    font-size: 0.87rem;
+    color: var(--muted);
+    font-weight: 300;
+    line-height: 1.65;
+    flex: 1;
+  }
+
+  /* SKILLS */
   .skills-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 1.5rem;
     margin-top: 3rem;
+    perspective: 1200px;
   }
 
   .skill-card {
-    background: var(--bg);
+    background: linear-gradient(160deg, rgba(14, 22, 38, 0.9), rgba(9, 14, 24, 0.92));
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 1.8rem;
-    transition: border-color 0.25s, transform 0.25s;
   }
 
-  .skill-card:hover {
-    border-color: rgba(0,212,170,0.5);
-    transform: translateY(-4px);
-  }
+  .skill-card:hover { border-color: rgba(0, 212, 170, 0.5); }
 
   .skill-icon {
     font-size: 1.6rem;
     margin-bottom: 1rem;
-    display: block;
+    display: inline-block;
   }
 
   .skill-name {
     font-family: 'Syne', sans-serif;
     font-weight: 700;
-    font-size: 1rem;
+    font-size: 1.02rem;
     margin-bottom: 0.5rem;
   }
 
@@ -470,8 +660,8 @@
   }
 
   .skill-bar-wrap {
-    margin-top: 1rem;
-    background: rgba(255,255,255,0.05);
+    margin-top: 1.1rem;
+    background: rgba(255, 255, 255, 0.06);
     border-radius: 2px;
     height: 3px;
     overflow: hidden;
@@ -482,24 +672,25 @@
     background: linear-gradient(90deg, var(--accent), var(--accent2));
     border-radius: 2px;
     width: 0;
-    transition: width 1.2s cubic-bezier(0.25,1,0.5,1);
+    transition: width 1.2s cubic-bezier(0.25, 1, 0.5, 1);
   }
 
   /* PROJECTS */
+  #projects { background: rgba(13, 20, 34, 0.65); }
+
   .projects-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
+    gap: 1.6rem;
     margin-top: 3rem;
+    perspective: 1400px;
   }
 
   .project-card {
-    background: var(--bg2);
+    background: linear-gradient(160deg, rgba(16, 25, 42, 0.92), rgba(9, 14, 24, 0.94));
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 14px;
     overflow: hidden;
-    position: relative;
-    transition: transform 0.25s, border-color 0.25s;
     display: flex;
     flex-direction: column;
   }
@@ -509,50 +700,54 @@
     flex-direction: row;
   }
 
-  .project-img {
-    width: 100%;
-    height: 200px;
-    object-fit: cover;
-    display: block;
-    filter: brightness(0.75) saturate(0.8);
-    transition: filter 0.3s, transform 0.4s;
-  }
-
-  .project-card.featured .project-img {
-    width: 45%;
-    height: auto;
-    min-height: 260px;
-    flex-shrink: 0;
-  }
-
-  .project-card:hover .project-img {
-    filter: brightness(0.9) saturate(1);
-    transform: scale(1.03);
-  }
-
   .project-img-wrap {
     overflow: hidden;
     position: relative;
     flex-shrink: 0;
   }
 
+  .project-card.featured .project-img-wrap {
+    width: 44%;
+  }
+
+  .project-img {
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+    display: block;
+    filter: brightness(0.75) saturate(0.85);
+    transition: filter 0.35s, transform 0.45s;
+  }
+
+  .project-card.featured .project-img {
+    height: 100%;
+    min-height: 270px;
+  }
+
+  .project-card:hover .project-img {
+    filter: brightness(0.95) saturate(1.05);
+    transform: scale(1.04);
+  }
+
   .project-img-wrap::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom, transparent 50%, rgba(14,21,35,0.85) 100%);
+    background: linear-gradient(to bottom, transparent 45%, rgba(10, 16, 28, 0.9) 100%);
     pointer-events: none;
   }
 
   .project-card.featured .project-img-wrap::after {
-    background: linear-gradient(to right, transparent 60%, rgba(14,21,35,0.9) 100%);
+    background: linear-gradient(to right, transparent 55%, rgba(10, 16, 28, 0.95) 100%);
   }
 
   .project-body {
-    padding: 1.8rem;
+    padding: 1.9rem;
     display: flex;
     flex-direction: column;
     flex: 1;
+    position: relative;
+    z-index: 2;
   }
 
   .project-card::before {
@@ -564,10 +759,10 @@
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 0.3s;
-    z-index: 2;
+    z-index: 3;
   }
 
-  .project-card:hover { transform: translateY(-4px); border-color: rgba(0,212,170,0.35); }
+  .project-card:hover { border-color: rgba(0, 212, 170, 0.42); }
   .project-card:hover::before { transform: scaleX(1); }
 
   .project-num {
@@ -575,14 +770,15 @@
     font-size: 0.68rem;
     color: var(--accent);
     letter-spacing: 0.1em;
-    margin-bottom: 0.8rem;
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
   }
 
   .project-title {
     font-family: 'Syne', sans-serif;
     font-weight: 700;
-    font-size: 1.15rem;
-    margin-bottom: 0.6rem;
+    font-size: 1.18rem;
+    margin-bottom: 0.65rem;
     line-height: 1.3;
   }
 
@@ -590,7 +786,7 @@
     font-size: 0.88rem;
     color: var(--muted);
     font-weight: 300;
-    margin-bottom: 1.2rem;
+    margin-bottom: 1.3rem;
     line-height: 1.65;
     flex: 1;
   }
@@ -601,45 +797,103 @@
     gap: 0.5rem;
   }
 
+  .project-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 1.6rem;
+  }
+
+  .filter-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.45rem 1rem;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: rgba(13, 20, 34, 0.7);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-btn:hover,
+  .filter-btn.active {
+    border-color: var(--accent);
+    color: var(--bg);
+    background: var(--accent);
+  }
+
+  .project-card.hidden {
+    display: none;
+  }
+
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid rgba(0, 212, 170, 0.12);
+  }
+
+  .project-link {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .project-link:hover {
+    opacity: 0.85;
+    transform: translateX(2px);
+  }
+
+  .project-link.live {
+    color: var(--gold);
+  }
+
   .tag {
     font-family: 'DM Mono', monospace;
     font-size: 0.68rem;
-    background: rgba(0,153,255,0.1);
+    background: rgba(0, 153, 255, 0.1);
     color: var(--accent2);
-    border: 1px solid rgba(0,153,255,0.2);
+    border: 1px solid rgba(0, 153, 255, 0.22);
     padding: 0.25rem 0.65rem;
-    border-radius: 3px;
+    border-radius: 4px;
   }
 
   /* SERVICES */
-  #services { background: var(--bg2); }
-
   .services-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1.5rem;
     margin-top: 3rem;
+    perspective: 1200px;
   }
 
   .service-card {
-    background: var(--bg);
+    background: linear-gradient(160deg, rgba(14, 22, 38, 0.9), rgba(8, 12, 20, 0.94));
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 14px;
     padding: 2.2rem;
-    position: relative;
     overflow: hidden;
-    transition: transform 0.25s;
   }
-
-  .service-card:hover { transform: translateY(-3px); }
 
   .service-number {
     position: absolute;
-    top: 1.5rem; right: 1.8rem;
+    top: 1.4rem; right: 1.8rem;
     font-family: 'Syne', sans-serif;
     font-weight: 800;
     font-size: 4rem;
-    color: rgba(0,212,170,0.06);
+    color: rgba(0, 212, 170, 0.07);
     line-height: 1;
     pointer-events: none;
   }
@@ -647,7 +901,7 @@
   .service-title {
     font-family: 'Syne', sans-serif;
     font-weight: 700;
-    font-size: 1.1rem;
+    font-size: 1.12rem;
     margin-bottom: 0.8rem;
     color: var(--accent);
   }
@@ -659,23 +913,25 @@
     line-height: 1.7;
   }
 
-  /* BLOG */
+  /* ACHIEVEMENTS / HIGHLIGHTS */
+  #highlights { background: rgba(13, 20, 34, 0.72); }
+
   .blog-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 1.5rem;
     margin-top: 3rem;
+    perspective: 1200px;
   }
 
   .blog-card {
-    background: var(--bg2);
+    background: linear-gradient(160deg, rgba(16, 25, 42, 0.9), rgba(9, 14, 24, 0.94));
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 1.8rem;
-    transition: border-color 0.25s, transform 0.25s;
+    padding: 1.9rem;
   }
 
-  .blog-card:hover { border-color: rgba(0,212,170,0.4); transform: translateY(-3px); }
+  .blog-card:hover { border-color: rgba(0, 212, 170, 0.42); }
 
   .blog-label {
     font-family: 'DM Mono', monospace;
@@ -689,21 +945,19 @@
   .blog-title {
     font-family: 'Syne', sans-serif;
     font-weight: 700;
-    font-size: 1rem;
+    font-size: 1.02rem;
     margin-bottom: 0.7rem;
     line-height: 1.4;
   }
 
   .blog-excerpt {
-    font-size: 0.84rem;
+    font-size: 0.85rem;
     color: var(--muted);
     font-weight: 300;
     line-height: 1.65;
   }
 
   /* CONTACT */
-  #contact { background: var(--bg2); }
-
   .contact-inner {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -713,7 +967,7 @@
   }
 
   .contact-info p {
-    color: #8da0bc;
+    color: #93a6c4;
     font-weight: 300;
     margin-bottom: 2rem;
   }
@@ -721,7 +975,7 @@
   .contact-links {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.4rem;
   }
 
   .contact-link {
@@ -732,7 +986,7 @@
     text-decoration: none;
     font-size: 0.9rem;
     transition: color 0.2s;
-    padding: 0.8rem 0;
+    padding: 0.85rem 0;
     border-bottom: 1px solid var(--border);
   }
 
@@ -747,13 +1001,17 @@
     justify-content: center;
     font-size: 0.9rem;
     flex-shrink: 0;
-    background: rgba(0,212,170,0.05);
+    background: rgba(0, 212, 170, 0.05);
   }
 
   .contact-form {
     display: flex;
     flex-direction: column;
     gap: 1rem;
+    background: rgba(13, 20, 34, 0.75);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    border-radius: 14px;
   }
 
   .form-group {
@@ -772,7 +1030,7 @@
 
   .form-group input,
   .form-group textarea {
-    background: var(--bg);
+    background: rgba(7, 11, 18, 0.85);
     border: 1px solid var(--border);
     border-radius: 6px;
     padding: 0.8rem 1rem;
@@ -787,25 +1045,25 @@
   .form-group input:focus,
   .form-group textarea:focus { border-color: var(--accent); }
 
-  .form-group textarea { height: 120px; }
+  .form-group textarea { height: 115px; }
 
   .form-submit {
-    background: var(--accent);
+    background: linear-gradient(135deg, var(--accent), #00b894);
     color: var(--bg);
     font-family: 'DM Mono', monospace;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     font-weight: 500;
     padding: 0.9rem 2rem;
     border: none;
-    border-radius: 4px;
+    border-radius: 5px;
     cursor: pointer;
-    transition: opacity 0.2s;
+    transition: opacity 0.2s, transform 0.2s;
     align-self: flex-start;
   }
 
-  .form-submit:hover { opacity: 0.85; }
+  .form-submit:hover { opacity: 0.9; transform: translateY(-2px); }
 
   /* FOOTER */
   footer {
@@ -818,6 +1076,7 @@
     letter-spacing: 0.06em;
     position: relative;
     z-index: 1;
+    background: rgba(7, 11, 18, 0.85);
   }
 
   footer span { color: var(--accent); }
@@ -825,90 +1084,107 @@
   /* FADE IN ANIMATION */
   .fade-up {
     opacity: 0;
-    transform: translateY(30px);
+    transform: translateY(28px);
     transition: opacity 0.7s ease, transform 0.7s ease;
   }
 
   .fade-up.visible { opacity: 1; transform: none; }
 
   /* SCROLLBAR */
-  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar { width: 5px; }
   ::-webkit-scrollbar-track { background: var(--bg); }
-  ::-webkit-scrollbar-thumb { background: rgba(0,212,170,0.3); border-radius: 2px; }
+  ::-webkit-scrollbar-thumb { background: rgba(0, 212, 170, 0.35); border-radius: 3px; }
 
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     nav { padding: 1rem 1.5rem; }
     .nav-links { display: none; }
-    #hero { padding: 6rem 1.5rem 3rem; }
-    .hero-inner { grid-template-columns: 1fr; gap: 2rem; }
-    .about-grid, .projects-grid, .services-grid, .contact-inner { grid-template-columns: 1fr; gap: 2rem; }
+    #hero { padding: 6.5rem 1.5rem 3rem; }
+    .hero-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+    .about-grid, .projects-grid, .services-grid, .contact-inner, .exp-grid { grid-template-columns: 1fr; gap: 1.8rem; }
+    .project-card.featured { flex-direction: column; }
+    .project-card.featured .project-img-wrap { width: 100%; }
     .skills-grid, .blog-grid { grid-template-columns: 1fr 1fr; }
     .section-wrap { padding: 4rem 1.5rem; }
     .stats-bar { padding: 1.5rem; flex-wrap: wrap; gap: 1.5rem; }
     .stat-item:not(:last-child)::after { display: none; }
+    .hero-float-badge { display: none; }
+  }
+
+  @media (max-width: 600px) {
+    .skills-grid, .blog-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
 
 <canvas id="bg-canvas"></canvas>
+<div class="ambient-glow one"></div>
+<div class="ambient-glow two"></div>
 
 <!-- NAV -->
 <nav>
-  <div class="nav-logo">SURIYA<span> </span>VIJAY</div>
+  <a href="#hero" class="nav-logo">SURIYA<span>.</span>VIJAY</a>
   <ul class="nav-links">
     <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
     <li><a href="#skills">Skills</a></li>
     <li><a href="#projects">Projects</a></li>
     <li><a href="#services">Services</a></li>
-    <li><a href="#blog">Blog</a></li>
-
+    <li><a href="#highlights">Highlights</a></li>
   </ul>
-  <a href="suriya vijay resume.pdf" class="nav-cta">resume</a>
-  <a href="#contact" class="nav-cta">Get in touch</a>
+  <div class="nav-actions">
+    <a href="suriya vijay resume.pdf" target="_blank" rel="noopener" class="nav-cta solid">Resume</a>
+    <a href="#contact" class="nav-cta">Get in touch</a>
+  </div>
 </nav>
 
 <!-- HERO -->
 <section id="hero">
   <div class="hero-inner">
     <div class="hero-left fade-up">
-      <div class="hero-tag">Available for opportunities</div>
+      <div class="hero-tag">Frontend Developer &middot; Python Developer</div>
       <h1 class="hero-name">
         Suriya<br/>
         <span class="line2">Vijay M B</span>
       </h1>
-      <p class="hero-sub">CSE Engineer · Builder · Innovator</p>
+      <p class="hero-sub">B.E. CSE (2023–2027) &middot; 7.72 CGPA &middot; Madurai, TN</p>
       <p class="hero-desc">
-        Third-year CSE student at KLN College of Engineering. I build
-        cross-platform apps, intelligent web systems, and data-driven tools —
-        where design meets code and purpose meets execution.
+        Motivated Computer Science Engineering student at KLN College of Engineering with
+        hands-on experience building responsive web interfaces, cross-platform Flutter apps,
+        and Python automation systems — delivering clean, intuitive user experiences.
       </p>
       <div class="hero-btns">
         <a href="#projects" class="btn-primary">View Projects</a>
+        <a href="suriya vijay resume.pdf" target="_blank" rel="noopener" class="btn-outline">Download Resume</a>
         <a href="#contact" class="btn-outline">Say Hello</a>
       </div>
     </div>
 
-    <div class="hero-card fade-up" style="transition-delay:0.2s">
-      <div class="hero-card-bar">
-        <div class="dot dot-r"></div>
-        <div class="dot dot-y"></div>
-        <div class="dot dot-g"></div>
-        <span class="file-name">suriya.py</span>
-      </div>
-      <div class="code-body">
-        <div><span class="c-purple">class</span> <span class="c-yellow">Engineer</span><span class="c-white">:</span></div>
-        <div><span class="c-white">&nbsp;&nbsp;name</span> <span class="c-gray">= </span><span class="c-orange">"Suriya Vijay M B"</span></div>
-        <div><span class="c-white">&nbsp;&nbsp;college</span> <span class="c-gray">= </span><span class="c-orange">"KLN College of Engineering"</span></div>
-        <div><span class="c-white">&nbsp;&nbsp;year</span> <span class="c-gray">= </span><span class="c-cyan">3</span></div>
-        <div>&nbsp;</div>
-        <div><span class="c-white">&nbsp;&nbsp;skills</span> <span class="c-gray">= [</span></div>
-        <div><span class="c-orange">&nbsp;&nbsp;&nbsp;&nbsp;"Python"</span><span class="c-gray">, </span><span class="c-orange">"Flutter"</span><span class="c-gray">,</span></div>
-        <div><span class="c-orange">&nbsp;&nbsp;&nbsp;&nbsp;"Web Dev"</span><span class="c-gray">, </span><span class="c-orange">"Data Analytics"</span></div>
-        <div><span class="c-gray">&nbsp;&nbsp;]</span></div>
-        <div>&nbsp;</div>
-        <div><span class="c-purple">&nbsp;&nbsp;def </span><span class="c-green">build</span><span class="c-white">(self, idea):</span></div>
-        <div><span class="c-purple">&nbsp;&nbsp;&nbsp;&nbsp;return</span> <span class="c-orange">"impactful solution"</span> <span class="cursor"></span></div>
+    <div class="hero-3d-stage fade-up" style="transition-delay:0.18s">
+      <div class="hero-orbit-ring"></div>
+      <div class="hero-float-badge top">3D WebGL &middot; Interactive UI</div>
+      <div class="hero-float-badge bottom">Honeywell Campus Ambassador</div>
+      <div class="hero-card" data-tilt data-tilt-max="12">
+        <div class="hero-card-bar z-mid">
+          <div class="dot dot-r"></div>
+          <div class="dot dot-y"></div>
+          <div class="dot dot-g"></div>
+          <span class="file-name">suriya_vijay.py</span>
+        </div>
+        <div class="code-body z-pop">
+          <div><span class="c-purple">class</span> <span class="c-yellow">Developer</span><span class="c-white">:</span></div>
+          <div><span class="c-white">&nbsp;&nbsp;name</span> <span class="c-gray">= </span><span class="c-orange">"Suriya Vijay M B"</span></div>
+          <div><span class="c-white">&nbsp;&nbsp;role</span> <span class="c-gray">= </span><span class="c-orange">"Frontend | Python Dev"</span></div>
+          <div><span class="c-white">&nbsp;&nbsp;cgpa</span> <span class="c-gray">= </span><span class="c-cyan">7.72</span></div>
+          <div>&nbsp;</div>
+          <div><span class="c-white">&nbsp;&nbsp;stack</span> <span class="c-gray">= [</span></div>
+          <div><span class="c-orange">&nbsp;&nbsp;&nbsp;&nbsp;"HTML5/CSS3/JS"</span><span class="c-gray">, </span><span class="c-orange">"Python"</span><span class="c-gray">,</span></div>
+          <div><span class="c-orange">&nbsp;&nbsp;&nbsp;&nbsp;"Flutter"</span><span class="c-gray">, </span><span class="c-orange">"Firebase"</span><span class="c-gray">, </span><span class="c-orange">"MongoDB"</span></div>
+          <div><span class="c-gray">&nbsp;&nbsp;]</span></div>
+          <div>&nbsp;</div>
+          <div><span class="c-purple">&nbsp;&nbsp;def </span><span class="c-green">ship</span><span class="c-white">(self, idea):</span></div>
+          <div><span class="c-purple">&nbsp;&nbsp;&nbsp;&nbsp;return</span> <span class="c-orange">"impactful product"</span> <span class="cursor"></span></div>
+        </div>
       </div>
     </div>
   </div>
@@ -917,19 +1193,19 @@
 <!-- STATS BAR -->
 <div class="stats-bar">
   <div class="stat-item fade-up">
-    <span class="stat-num" data-count="5">0</span>
-    <span class="stat-label">Projects Built</span>
+    <span class="stat-num" data-count="3" data-suffix="">0</span>
+    <span class="stat-label">Internships</span>
   </div>
   <div class="stat-item fade-up" style="transition-delay:0.1s">
-    <span class="stat-num" data-count="3">0</span>
-    <span class="stat-label">Years Coding</span>
+    <span class="stat-num" data-count="13" data-suffix="+">0</span>
+    <span class="stat-label">Projects Built</span>
   </div>
   <div class="stat-item fade-up" style="transition-delay:0.2s">
-    <span class="stat-num" data-count="4">0</span>
-    <span class="stat-label">Tech Stacks</span>
+    <span class="stat-num">7.72</span>
+    <span class="stat-label">B.E. CSE CGPA</span>
   </div>
   <div class="stat-item fade-up" style="transition-delay:0.3s">
-    <span class="stat-num" data-count="1">0</span>
+    <span class="stat-num" data-count="1" data-suffix="">0</span>
     <span class="stat-label">Campus Ambassador</span>
   </div>
 </div>
@@ -937,76 +1213,110 @@
 <!-- ABOUT -->
 <section id="about">
   <div class="section-wrap">
-    <div class="section-eyebrow">About Me</div>
+    <div class="section-eyebrow">About &amp; Education</div>
     <h2 class="section-title">The person behind<br/>the code</h2>
 
     <div class="about-grid">
       <div class="about-text fade-up">
         <p>
-          Hello! I'm <strong>Suriya Vijay M B</strong>, a third-year Computer Science and Engineering student
-          driven by one thing: turning ideas into tools that genuinely help people. I specialise in
-          <strong>Python, C/C++,</strong> and <strong>Data Analytics</strong>, with hands-on work spanning
-          mobile apps, web platforms, and AI-integrated systems.
+          I'm <strong>Suriya Vijay M B</strong>, a Computer Science and Engineering undergraduate at
+          <strong>K.L.N College of Engineering</strong> (2023–2027, 7.72 CGPA) passionate about
+          building responsive, user-friendly web and mobile applications.
         </p>
         <p>
-          As a <strong>Honeywell Campus Ambassador</strong> and Student Coordinator at KLNCE Tech Fest,
-          I've learned that great software isn't just about code — it's about leadership,
-          design empathy, and meaningful collaboration.
+          With internship experience across <strong>Frontend Development</strong>, <strong>Python engineering</strong>,
+          and cross-platform <strong>Flutter &amp; Firebase</strong> builds at KLNCE Innovation Research Park (IRP),
+          I focus on clean UI architecture, thoughtful UX, and reliable execution.
         </p>
         <p>
-          My goal is simple: <strong>code with purpose, design with empathy, and build for a better tomorrow.</strong>
+          My core interests span <strong>Full-Stack Development</strong>, <strong>Data Analytics &amp; Visualization</strong>,
+          and <strong>Research &amp; Innovation Projects</strong>.
         </p>
         <div class="about-chips">
+          <span class="chip">HTML5 &amp; CSS3</span>
+          <span class="chip">JavaScript</span>
           <span class="chip">Python</span>
-          <span class="chip">Flutter</span>
           <span class="chip">C / C++</span>
+          <span class="chip">Dart &amp; Flutter</span>
           <span class="chip">Firebase</span>
-          <span class="chip">React</span>
-          <span class="chip">Data Analytics</span>
-          <span class="chip">UI/UX Design</span>
-          <span class="chip">MERN Stack</span>
+          <span class="chip">MongoDB</span>
+          <span class="chip">Google Drive API</span>
+          <span class="chip">Vercel &amp; Render</span>
         </div>
       </div>
 
-      <div class="about-timeline fade-up" style="transition-delay:0.2s">
+      <div class="about-timeline fade-up" style="transition-delay:0.18s">
         <div class="tl-item">
           <div class="tl-dot"></div>
           <div class="tl-body">
-            <div class="tl-year">2023 — Present</div>
+            <div class="tl-year">2023 — 2027</div>
+            <div class="tl-title">B.E. Computer Science Engineering (7.72 CGPA)</div>
+            <div class="tl-desc">K.L.N College of Engineering, Tamil Nadu. Active member at KLN Innovation Research Park (IRP).</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-body">
+            <div class="tl-year">Leadership</div>
             <div class="tl-title">Honeywell Campus Ambassador</div>
-            <div class="tl-desc">Representing Honeywell on campus, connecting students with industry opportunities and innovation programs.</div>
+            <div class="tl-desc">Representing Honeywell on campus and connecting peers with industry innovation initiatives.</div>
           </div>
         </div>
         <div class="tl-item">
           <div class="tl-dot"></div>
           <div class="tl-body">
-            <div class="tl-year">2024</div>
-            <div class="tl-title">Student Coordinator — KLNCE Tech Fest</div>
-            <div class="tl-desc">Leading event organisation, participant engagement, and cross-team collaboration for the annual tech festival.</div>
-          </div>
-        </div><div class="tl-item">
-          <div class="tl-dot"></div>
-          <div class="tl-body">
-            <div class="tl-year">2024</div>
-            <div class="tl-title"> KLN Innovation Research Park (IRP)</div>
-            <div class="tl-desc">Actively involved in interdisciplinary research, innovation, product development, and industry-oriented projects through the KLN Innovation & Research Park, fostering practical problem-solving and entrepreneurial skills.</div>
+            <div class="tl-year">2024 — Present</div>
+            <div class="tl-title">KLN Innovation Research Park (IRP)</div>
+            <div class="tl-desc">Building community-focused products and interdisciplinary software solutions from concept to deployment.</div>
           </div>
         </div>
         <div class="tl-item">
           <div class="tl-dot"></div>
           <div class="tl-body">
-            <div class="tl-year">2023 — Present</div>
-            <div class="tl-title">B.E. Computer Science & Engineering</div>
-            <div class="tl-desc">KLN College of Engineering, Madurai. Active contributor at KLN IRP for research and innovation.</div>
+            <div class="tl-year">2021 — 2023</div>
+            <div class="tl-title">Fusco's Matriculation Hr. Sec. School</div>
+            <div class="tl-desc">Completed Higher Secondary Education in Madurai, Tamil Nadu.</div>
           </div>
         </div>
-        <div class="tl-item">
-          <div class="tl-dot"></div>
-          <div class="tl-body">
-            <div class="tl-year">2023 — Present</div>
-            <div class="tl-title">First Lines of Meaningful Code</div>
-            <div class="tl-desc">From C basics to Python scripting, web development, and Flutter — curiosity became craft.</div>
-          </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-wrap">
+    <div class="section-eyebrow">Internship Experience</div>
+    <h2 class="section-title">Where I've contributed</h2>
+
+    <div class="exp-grid">
+      <div class="exp-card fade-up" data-tilt data-tilt-max="10">
+        <div class="exp-period z-mid">May 2026 – Jun 2026</div>
+        <div class="exp-role z-pop">Python Developer Intern</div>
+        <div class="exp-org z-mid">Codec Technologies</div>
+        <div class="exp-desc z-mid">
+          Developed a Video Streaming Platform and an Automated Resume Parser using Python,
+          applying backend scripting, text extraction, and modular software design.
+        </div>
+      </div>
+
+      <div class="exp-card fade-up" data-tilt data-tilt-max="10" style="transition-delay:0.1s">
+        <div class="exp-period z-mid">Dec 2025 – Feb 2026</div>
+        <div class="exp-role z-pop">Flutter Developer — Borrow Booksy</div>
+        <div class="exp-org z-mid">KLNCE Innovation Research Park (IRP)</div>
+        <div class="exp-desc z-mid">
+          Built Borrow Booksy, a cross-platform mobile application using Flutter and Firebase
+          for real-time community-based book sharing, search, and image hosting.
+        </div>
+      </div>
+
+      <div class="exp-card fade-up" data-tilt data-tilt-max="10" style="transition-delay:0.2s">
+        <div class="exp-period z-mid">Jun 2025 – Jul 2025</div>
+        <div class="exp-role z-pop">Frontend Developer Intern</div>
+        <div class="exp-org z-mid">Indolike Pvt Ltd</div>
+        <div class="exp-desc z-mid">
+          Designed and developed responsive, accessible web interfaces using HTML5, CSS3,
+          and JavaScript following modern frontend best practices.
         </div>
       </div>
     </div>
@@ -1016,45 +1326,50 @@
 <!-- SKILLS -->
 <section id="skills">
   <div class="section-wrap">
-    <div class="section-eyebrow">What I Know</div>
-    <h2 class="section-title">Skills & expertise</h2>
+    <div class="section-eyebrow">Technical Arsenal</div>
+    <h2 class="section-title">Skills &amp; expertise</h2>
 
     <div class="skills-grid">
-      <div class="skill-card fade-up" style="transition-delay:0s">
-        <span class="skill-icon">🐍</span>
-        <div class="skill-name">Python</div>
-        <div class="skill-desc">Data analytics, automation, AI integration, and backend scripting.</div>
+      <div class="skill-card fade-up" data-tilt data-tilt-max="10">
+        <span class="skill-icon z-pop">🌐</span>
+        <div class="skill-name z-pop">Frontend Web</div>
+        <div class="skill-desc z-mid">HTML5, CSS3, JavaScript, Responsive Web Design &amp; modern UI architecture.</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" data-width="90"></div></div>
+      </div>
+
+      <div class="skill-card fade-up" data-tilt data-tilt-max="10" style="transition-delay:0.08s">
+        <span class="skill-icon z-pop">🐍</span>
+        <div class="skill-name z-pop">Python Engineering</div>
+        <div class="skill-desc z-mid">Automation, SpeechRecognition, pyttsx3, Resume Parsing &amp; Data Analytics.</div>
         <div class="skill-bar-wrap"><div class="skill-bar" data-width="88"></div></div>
       </div>
-      <div class="skill-card fade-up" style="transition-delay:0.08s">
-        <span class="skill-icon">📱</span>
-        <div class="skill-name">Flutter & Firebase</div>
-        <div class="skill-desc">Cross-platform mobile apps with real-time databases and authentication.</div>
-        <div class="skill-bar-wrap"><div class="skill-bar" data-width="82"></div></div>
+
+      <div class="skill-card fade-up" data-tilt data-tilt-max="10" style="transition-delay:0.16s">
+        <span class="skill-icon z-pop">📱</span>
+        <div class="skill-name z-pop">Flutter &amp; Dart</div>
+        <div class="skill-desc z-mid">Cross-platform mobile UI, real-time state, and Firebase Firestore integration.</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" data-width="84"></div></div>
       </div>
-      <div class="skill-card fade-up" style="transition-delay:0.16s">
-        <span class="skill-icon">🌐</span>
-        <div class="skill-name">Web Development</div>
-        <div class="skill-desc">HTML, CSS, JavaScript, React & Bootstrap for responsive, interactive UIs.</div>
-        <div class="skill-bar-wrap"><div class="skill-bar" data-width="85"></div></div>
-      </div>
-      <div class="skill-card fade-up" style="transition-delay:0.24s">
-        <span class="skill-icon">⚙️</span>
-        <div class="skill-name">C / C++</div>
-        <div class="skill-desc">Systems programming, data structures, and algorithmic problem solving.</div>
-        <div class="skill-bar-wrap"><div class="skill-bar" data-width="78"></div></div>
-      </div>
-      <div class="skill-card fade-up" style="transition-delay:0.32s">
-        <span class="skill-icon">🎨</span>
-        <div class="skill-name">UI/UX Design</div>
-        <div class="skill-desc">Designing intuitive, visually cohesive interfaces that delight users.</div>
+
+      <div class="skill-card fade-up" data-tilt data-tilt-max="10" style="transition-delay:0.24s">
+        <span class="skill-icon z-pop">🗄️</span>
+        <div class="skill-name z-pop">Databases &amp; APIs</div>
+        <div class="skill-desc z-mid">Firebase Firestore, MongoDB, Google Drive API, and cloud data workflows.</div>
         <div class="skill-bar-wrap"><div class="skill-bar" data-width="80"></div></div>
       </div>
-      <div class="skill-card fade-up" style="transition-delay:0.40s">
-        <span class="skill-icon">📊</span>
-        <div class="skill-name">Data Analytics</div>
-        <div class="skill-desc">Extracting insights from data using Python, visualisation tools, and analytics pipelines.</div>
-        <div class="skill-bar-wrap"><div class="skill-bar" data-width="75"></div></div>
+
+      <div class="skill-card fade-up" data-tilt data-tilt-max="10" style="transition-delay:0.32s">
+        <span class="skill-icon z-pop">⚙️</span>
+        <div class="skill-name z-pop">C / C++ &amp; Core CS</div>
+        <div class="skill-desc z-mid">Problem solving, data structures, OOP fundamentals, and algorithmic thinking.</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" data-width="78"></div></div>
+      </div>
+
+      <div class="skill-card fade-up" data-tilt data-tilt-max="10" style="transition-delay:0.40s">
+        <span class="skill-icon z-pop">🚀</span>
+        <div class="skill-name z-pop">Tools &amp; Deployment</div>
+        <div class="skill-desc z-mid">Git, GitHub, Vercel, Render, UX Principles, and MS Word / Excel.</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" data-width="85"></div></div>
       </div>
     </div>
   </div>
@@ -1064,88 +1379,370 @@
 <section id="projects">
   <div class="section-wrap">
     <div class="section-eyebrow">What I've Built</div>
-    <h2 class="section-title">Selected projects</h2>
+    <h2 class="section-title">All GitHub &amp; Featured Projects</h2>
+
+    <div class="project-filters">
+      <button class="filter-btn active" data-filter="all">All (13)</button>
+      <button class="filter-btn" data-filter="web">Web &amp; Full-Stack</button>
+      <button class="filter-btn" data-filter="python">Python &amp; AI</button>
+      <button class="filter-btn" data-filter="mobile">Mobile &amp; Clones</button>
+    </div>
 
     <div class="projects-grid">
-
-      <!-- FEATURED: Borrow Booksy -->
-      <div class="project-card featured fade-up">
-        <div class="project-img-wrap" style="width:45%; flex-shrink:0;">
+      <!-- 01: Borrow Booksy (Featured) -->
+      <div class="project-card featured fade-up" data-category="mobile" data-tilt data-tilt-max="6">
+        <div class="project-img-wrap">
           <img
             class="project-img"
-            src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=800&auto=format&fit=crop&q=80"
+            src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=900&auto=format&fit=crop&q=80"
             alt="Books on a shelf representing Borrow Booksy app"
-            style="width:100%; height:100%; min-height:260px; object-fit:cover;"
           />
         </div>
         <div class="project-body">
-          <div class="project-num">01 — IRP Research Project · Featured</div>
-          <div class="project-title">Borrow Booksy — Community Book Sharing App</div>
-          <div class="project-desc">
-            A community-driven mobile app connecting readers who want to share and borrow books.
-            Users and admins post books with cover images; once a request is approved,
-            contact details are shared securely. Book images are stored and retrieved via Google Drive.
+          <div class="project-num z-mid">01 &mdash; IRP Research Project &middot; Featured</div>
+          <div class="project-title z-pop">Borrow Booksy &mdash; Community Book Sharing App</div>
+          <div class="project-desc z-mid">
+            Built a real-time community book-sharing platform enabling users to upload, browse,
+            and request books with cover images. Powered by Firebase Firestore real-time database,
+            search functionality, and Google Drive API storage.
           </div>
-          <div class="project-tags">
+          <div class="project-tags z-mid">
             <span class="tag">Flutter</span>
-            <span class="tag">Firebase</span>
+            <span class="tag">Dart</span>
+            <span class="tag">Firebase Firestore</span>
             <span class="tag">Google Drive API</span>
-            <span class="tag">Real-time DB</span>
           </div>
         </div>
       </div>
 
-      <!-- University Result System -->
-      <div class="project-card fade-up" style="transition-delay:0.1s">
+      <!-- 02: Campus Resolve Firebase -->
+      <div class="project-card fade-up" data-category="web" data-tilt data-tilt-max="9">
         <div class="project-img-wrap">
           <img
             class="project-img"
-            src=" https://plit.ac.in/wp-content/uploads/2024/01/exam-results-GKTCNK-1714851968-1-300x271.jpg"
-            alt="University campus representing the Result Publication System"
+            src="https://images.unsplash.com/photo-1562774053-701939374585?w=800&auto=format&fit=crop&q=80"
+            alt="University campus representing Campus Resolve Firebase platform"
           />
         </div>
         <div class="project-body">
-          <div class="project-num">02 — Mini Project</div>
-          <div class="project-title">University Result Publication System</div>
-          <div class="project-desc">
-            A console-based Java application for managing and displaying university results.
-            Students log in via roll number and view subject-wise marks with automated
-            grade and result calculation built in.
+          <div class="project-num z-mid">02 &mdash; Full-Stack Web</div>
+          <div class="project-title z-pop">Campus Resolve (Firebase)</div>
+          <div class="project-desc z-mid">
+            Full-stack campus issue reporting and resolution system featuring a dedicated frontend,
+            backend services, and Firestore security rules for real-time tracking.
           </div>
-          <div class="project-tags">
-            <span class="tag">Java</span>
-            <span class="tag">OOP</span>
-            <span class="tag">Console App</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Amazon & Spotify Clones -->
-      <div class="project-card fade-up" style="transition-delay:0.2s">
-        <div class="project-img-wrap">
-          <img
-            class="project-img"
-            src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=700&auto=format&fit=crop&q=80"
-            alt="Laptop with code on screen representing web development clone projects"
-          />
-        </div>
-        <div class="project-body">
-          <div class="project-num">03 — Clone Projects</div>
-          <div class="project-title">Amazon & Spotify UI Clones</div>
-          <div class="project-desc">
-            Faithful UI reproductions of Amazon and Spotify, built to master layout systems,
-            component architecture, responsive design, and real-world UX patterns — practical
-            foundations for scalable web development.
-          </div>
-          <div class="project-tags">
-            <span class="tag">HTML</span>
-            <span class="tag">CSS</span>
+          <div class="project-tags z-mid">
             <span class="tag">JavaScript</span>
-            <span class="tag">Responsive</span>
+            <span class="tag">Firebase</span>
+            <span class="tag">Firestore Rules</span>
+          </div>
+          <div class="project-links z-mid">
+            <a href="https://github.com/Suriyambvijay/campus-resolve-firebase" target="_blank" rel="noopener" class="project-link">GitHub Repo &rarr;</a>
           </div>
         </div>
       </div>
 
+      <!-- 03: Traffic Signal Management System -->
+      <div class="project-card fade-up" data-category="web" data-tilt data-tilt-max="9">
+        <div class="project-img-wrap">
+          <img
+            class="project-img"
+            src="https://images.unsplash.com/photo-1517649763962-0c623066013b?w=800&auto=format&fit=crop&q=80"
+            alt="Urban traffic lights representing Smart Traffic Signal Management System"
+          />
+        </div>
+        <div class="project-body">
+          <div class="project-num z-mid">03 &mdash; Smart Systems</div>
+          <div class="project-title z-pop">Smart Traffic Signal Management System</div>
+          <div class="project-desc z-mid">
+            Interactive smart traffic signal management interface designed to monitor and optimize
+            signal timings and urban intersection flow.
+          </div>
+          <div class="project-tags z-mid">
+            <span class="tag">HTML5</span>
+            <span class="tag">CSS3</span>
+            <span class="tag">JavaScript</span>
+          </div>
+          <div class="project-links z-mid">
+            <a href="https://github.com/Suriyambvijay/traffic-signal-management-system" target="_blank" rel="noopener" class="project-link">GitHub Repo &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 04: Video Streaming Platform -->
+      <div class="project-card fade-up" data-category="python" data-tilt data-tilt-max="9">
+        <div class="project-img-wrap">
+          <img
+            class="project-img"
+            src="https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=800&auto=format&fit=crop&q=80"
+            alt="Video streaming interface on screen"
+          />
+        </div>
+        <div class="project-body">
+          <div class="project-num z-mid">04 &mdash; Media &amp; Web</div>
+          <div class="project-title z-pop">Video Streaming Platform</div>
+          <div class="project-desc z-mid">
+            Web-based video streaming platform built with HTML templates and media delivery
+            workflows, developed as part of Python &amp; web engineering practice.
+          </div>
+          <div class="project-tags z-mid">
+            <span class="tag">HTML5</span>
+            <span class="tag">Templates</span>
+            <span class="tag">Video Streaming</span>
+          </div>
+          <div class="project-links z-mid">
+            <a href="https://github.com/Suriyambvijay/Video-Streaming-Platform" target="_blank" rel="noopener" class="project-link">GitHub Repo &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 05: Automated Resume Parser -->
+      <div class="project-card fade-up" data-category="python" data-tilt data-tilt-max="9">
+        <div class="project-img-wrap">
+          <img
+            class="project-img"
+            src="https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=800&auto=format&fit=crop&q=80"
+            alt="Resume documents and data parsing"
+          />
+        </div>
+        <div class="project-body">
+          <div class="project-num z-mid">05 &mdash; Python &amp; SQLite</div>
+          <div class="project-title z-pop">Automated Resume Parser</div>
+          <div class="project-desc z-mid">
+            Python web application (<code>app.py</code>, <code>resumes.db</code>) that accepts
+            PDF resume uploads, extracts structured candidate information, and stores parsed records.
+          </div>
+          <div class="project-tags z-mid">
+            <span class="tag">Python</span>
+            <span class="tag">Flask</span>
+            <span class="tag">SQLite</span>
+            <span class="tag">PDF Parsing</span>
+          </div>
+          <div class="project-links z-mid">
+            <a href="https://github.com/Suriyambvijay/resume" target="_blank" rel="noopener" class="project-link">GitHub Repo &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 06: PP Tech Solution -->
+      <div class="project-card fade-up" data-category="web" data-tilt data-tilt-max="9">
+        <div class="project-img-wrap">
+          <img
+            class="project-img"
+            src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&auto=format&fit=crop&q=80"
+            alt="Modern tech company office representing PP Tech Solution website"
+          />
+        </div>
+        <div class="project-body">
+          <div class="project-num z-mid">06 &mdash; Business Website</div>
+          <div class="project-title z-pop">PP Tech Solution Website</div>
+          <div class="project-desc z-mid">
+            Responsive corporate website built for PP Tech Solution showcasing company services,
+            solutions, and client contact workflows.
+          </div>
+          <div class="project-tags z-mid">
+            <span class="tag">HTML5</span>
+            <span class="tag">CSS3</span>
+            <span class="tag">Responsive UI</span>
+          </div>
+          <div class="project-links z-mid">
+            <a href="https://github.com/Suriyambvijay/PP-Tech-Solution" target="_blank" rel="noopener" class="project-link">GitHub Repo &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 07: Flipkart-Style E-Commerce Website -->
+      <div class="project-card fade-up" data-category="web" data-tilt data-tilt-max="9">
+        <div class="project-img-wrap">
+          <img
+            class="project-img"
+            src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&auto=format&fit=crop&q=80"
+            alt="Responsive e-commerce shopping interface"
+          />
+        </div>
+        <div class="project-body">
+          <div class="project-num z-mid">07 &mdash; Frontend Web App</div>
+          <div class="project-title z-pop">E-Commerce Website (Flipkart Style)</div>
+          <div class="project-desc z-mid">
+            Responsive e-commerce platform featuring product listings, live search, category filters,
+            add-to-cart interactions, and a simulated checkout flow.
+          </div>
+          <div class="project-tags z-mid">
+            <span class="tag">HTML5</span>
+            <span class="tag">CSS3</span>
+            <span class="tag">JavaScript</span>
+          </div>
+          <div class="project-links z-mid">
+            <a href="https://github.com/Suriyambvijay/E-Commerce-Website" target="_blank" rel="noopener" class="project-link">GitHub Repo &rarr;</a>
+            <a href="https://e-commerce-website-mocha-nine-34.vercel.app" target="_blank" rel="noopener" class="project-link live">Live Demo &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 08: Alexa-Like Voice Assistant -->
+      <div class="project-card fade-up" data-category="python" data-tilt data-tilt-max="9">
+        <div class="project-img-wrap">
+          <img
+            class="project-img"
+            src="https://images.unsplash.com/photo-1589254065878-42c9da997008?w=800&auto=format&fit=crop&q=80"
+            alt="Voice assistant audio wave visualization"
+          />
+        </div>
+        <div class="project-body">
+          <div class="project-num z-mid">08 &mdash; Python Automation</div>
+          <div class="project-title z-pop">Alexa-Like Voice Assistant in Python</div>
+          <div class="project-desc z-mid">
+            Voice-activated desktop assistant using Python's SpeechRecognition and pyttsx3
+            text-to-speech libraries for hands-free command execution.
+          </div>
+          <div class="project-tags z-mid">
+            <span class="tag">Python</span>
+            <span class="tag">SpeechRecognition</span>
+            <span class="tag">pyttsx3</span>
+          </div>
+          <div class="project-links z-mid">
+            <a href="https://github.com/Suriyambvijay/Alexa-like-Voice-Assistant-in-Python" target="_blank" rel="noopener" class="project-link">GitHub Repo &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 09: XO Game -->
+      <div class="project-card fade-up" data-category="web" data-tilt data-tilt-max="9">
+        <div class="project-img-wrap">
+          <img
+            class="project-img"
+            src="https://images.unsplash.com/photo-1611996575749-79a3a250f948?w=800&auto=format&fit=crop&q=80"
+            alt="Strategy board game representing XO Tic-Tac-Toe game"
+          />
+        </div>
+        <div class="project-body">
+          <div class="project-num z-mid">09 &mdash; Interactive Game</div>
+          <div class="project-title z-pop">XO Game (Tic-Tac-Toe)</div>
+          <div class="project-desc z-mid">
+            Clean, interactive browser-based XO game built with vanilla JavaScript, HTML5, and
+            custom CSS animations, deployed live on Vercel.
+          </div>
+          <div class="project-tags z-mid">
+            <span class="tag">JavaScript</span>
+            <span class="tag">HTML5</span>
+            <span class="tag">CSS3</span>
+          </div>
+          <div class="project-links z-mid">
+            <a href="https://github.com/Suriyambvijay/xo-game" target="_blank" rel="noopener" class="project-link">GitHub Repo &rarr;</a>
+            <a href="https://xo-game-silk.vercel.app" target="_blank" rel="noopener" class="project-link live">Live Demo &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10: AI Video Surveillance & Report -->
+      <div class="project-card fade-up" data-category="python" data-tilt data-tilt-max="9">
+        <div class="project-img-wrap">
+          <img
+            class="project-img"
+            src="https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=800&auto=format&fit=crop&q=80"
+            alt="Security camera and video surveillance analysis"
+          />
+        </div>
+        <div class="project-body">
+          <div class="project-num z-mid">10 &mdash; Video Analytics</div>
+          <div class="project-title z-pop">AI Video Surveillance &amp; Report Generator</div>
+          <div class="project-desc z-mid">
+            Automated video surveillance analysis pipeline that processes input footage and
+            generates structured PDF surveillance reports.
+          </div>
+          <div class="project-tags z-mid">
+            <span class="tag">Video Analysis</span>
+            <span class="tag">PDF Reporting</span>
+            <span class="tag">Automation</span>
+          </div>
+          <div class="project-links z-mid">
+            <a href="https://github.com/Suriyambvijay/video" target="_blank" rel="noopener" class="project-link">GitHub Repo &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 11: Indolike Python Internship Tasks -->
+      <div class="project-card fade-up" data-category="python" data-tilt data-tilt-max="9">
+        <div class="project-img-wrap">
+          <img
+            class="project-img"
+            src="https://images.unsplash.com/photo-1526379095098-d400fd0bf935?w=800&auto=format&fit=crop&q=80"
+            alt="Python programming code"
+          />
+        </div>
+        <div class="project-body">
+          <div class="project-num z-mid">11 &mdash; Indolike Internship</div>
+          <div class="project-title z-pop">Python Internship Task Suite</div>
+          <div class="project-desc z-mid">
+            Collection of Python utility builds from Indolike internship, including a calculator
+            (<code>cal.py</code>), random joke generator (<code>joke.py</code>), and web automation script.
+          </div>
+          <div class="project-tags z-mid">
+            <span class="tag">Python</span>
+            <span class="tag">CLI Utilities</span>
+            <span class="tag">Scripting</span>
+          </div>
+          <div class="project-links z-mid">
+            <a href="https://github.com/Suriyambvijay/INDOLIKE-INTERNSHIP-TASK-SUBMISSION-PYTHON" target="_blank" rel="noopener" class="project-link">GitHub Repo &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12: Indolike Frontend Internship Tasks -->
+      <div class="project-card fade-up" data-category="mobile" data-tilt data-tilt-max="9">
+        <div class="project-img-wrap">
+          <img
+            class="project-img"
+            src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=800&auto=format&fit=crop&q=80"
+            alt="Frontend web development code on laptop"
+          />
+        </div>
+        <div class="project-body">
+          <div class="project-num z-mid">12 &mdash; Indolike Internship</div>
+          <div class="project-title z-pop">Frontend Multi-App Suite (4 Projects)</div>
+          <div class="project-desc z-mid">
+            Four responsive frontend builds: Amazon Home Page Clone, Stopwatch Web Application,
+            Job Portal UI, and a To-Do Task Manager.
+          </div>
+          <div class="project-tags z-mid">
+            <span class="tag">HTML5</span>
+            <span class="tag">CSS3</span>
+            <span class="tag">JavaScript</span>
+            <span class="tag">UI Clones</span>
+          </div>
+          <div class="project-links z-mid">
+            <a href="https://github.com/Suriyambvijay/INDOLIKE-INTERNSHIP--TASK-SUBMISSION-FRONEND-DEVELOPMENT" target="_blank" rel="noopener" class="project-link">GitHub Repo &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 13: 3D Developer Portfolio -->
+      <div class="project-card fade-up" data-category="web" data-tilt data-tilt-max="9">
+        <div class="project-img-wrap">
+          <img
+            class="project-img"
+            src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80"
+            alt="3D abstract geometric design representing 3D developer portfolio"
+          />
+        </div>
+        <div class="project-body">
+          <div class="project-num z-mid">13 &mdash; Personal Site</div>
+          <div class="project-title z-pop">3D Interactive Developer Portfolio</div>
+          <div class="project-desc z-mid">
+            Personal portfolio website featuring a Three.js 3D WebGL scene, perspective tilt cards,
+            and live Vercel deployment.
+          </div>
+          <div class="project-tags z-mid">
+            <span class="tag">Three.js</span>
+            <span class="tag">3D CSS</span>
+            <span class="tag">Vercel</span>
+          </div>
+          <div class="project-links z-mid">
+            <a href="https://github.com/Suriyambvijay/portfolio" target="_blank" rel="noopener" class="project-link">GitHub Repo &rarr;</a>
+            <a href="https://portfolio-psi-fawn-z3l8cbun5j.vercel.app" target="_blank" rel="noopener" class="project-link live">Live Demo &rarr;</a>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -1157,83 +1754,76 @@
     <h2 class="section-title">Services</h2>
 
     <div class="services-grid">
-      <div class="service-card fade-up">
+      <div class="service-card fade-up" data-tilt data-tilt-max="8">
         <div class="service-number">01</div>
-        <div class="service-title">Frontend Development</div>
-        <div class="service-desc">
-          Responsive, user-friendly web interfaces built with HTML, CSS, JavaScript,
-          React, and Bootstrap. Clean layouts, optimised performance, and seamless
-          interactions across all devices. Turning ideas into pixel-perfect digital experiences.
+        <div class="service-title z-pop">Frontend Development</div>
+        <div class="service-desc z-mid">
+          Responsive, accessible web interfaces crafted with HTML5, CSS3, and JavaScript.
+          Clean component structure, smooth 3D/motion polish, and fast performance across devices.
         </div>
       </div>
 
-      <div class="service-card fade-up" style="transition-delay:0.1s">
+      <div class="service-card fade-up" data-tilt data-tilt-max="8" style="transition-delay:0.1s">
         <div class="service-number">02</div>
-        <div class="service-title">UI/UX Design</div>
-        <div class="service-desc">
-          Crafting digital products that are both visually appealing and effortlessly usable.
-          From color systems and typography to user flows and accessibility, I design with
-          empathy — ensuring every interaction feels natural and purposeful.
+        <div class="service-title z-pop">UI/UX &amp; Cross-Platform Design</div>
+        <div class="service-desc z-mid">
+          Designing intuitive, visually cohesive interfaces rooted in UX principles —
+          ensuring every flow feels natural on both desktop browsers and mobile screens.
         </div>
       </div>
 
-      <div class="service-card fade-up" style="transition-delay:0.2s">
+      <div class="service-card fade-up" data-tilt data-tilt-max="8" style="transition-delay:0.2s">
         <div class="service-number">03</div>
-        <div class="service-title">Mobile App Development</div>
-        <div class="service-desc">
-          Cross-platform mobile applications built with Flutter and Firebase.
-          Authentication, real-time data, cloud storage, and polished UI —
-          deployed to both iOS and Android from a single codebase.
+        <div class="service-title z-pop">Flutter Mobile Apps</div>
+        <div class="service-desc z-mid">
+          Cross-platform mobile applications built with Flutter, Dart, Firebase Firestore,
+          and cloud APIs — shipping polished Android and iOS experiences from one codebase.
         </div>
       </div>
 
-      <div class="service-card fade-up" style="transition-delay:0.3s">
+      <div class="service-card fade-up" data-tilt data-tilt-max="8" style="transition-delay:0.3s">
         <div class="service-number">04</div>
-        <div class="service-title">AI & Python Integration</div>
-        <div class="service-desc">
-          Integrating Python-powered intelligence into web and mobile apps —
-          video analysis, automated report generation, data pipelines, and smart
-          automation that makes software feel genuinely capable.
+        <div class="service-title z-pop">Python &amp; Data Solutions</div>
+        <div class="service-desc z-mid">
+          Python-powered automation, voice assistants, document/resume parsing, and data
+          analytics workflows that turn raw inputs into actionable outputs.
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- BLOG -->
-<section id="blog">
+<!-- HIGHLIGHTS -->
+<section id="highlights">
   <div class="section-wrap">
-    <div class="section-eyebrow">Thoughts & Reflections</div>
-    <h2 class="section-title">From the blog</h2>
+    <div class="section-eyebrow">Key Achievements</div>
+    <h2 class="section-title">Milestones &amp; focus</h2>
 
     <div class="blog-grid">
-      <div class="blog-card fade-up">
-        <div class="blog-label">Origin Story</div>
-        <div class="blog-title">My Journey in Tech</div>
-        <div class="blog-excerpt">
-          From a simple curiosity about what happens behind the screen to building
-          full-stack applications — how one question started an entire career. Every
-          line of code tells part of my story.
+      <div class="blog-card fade-up" data-tilt data-tilt-max="9">
+        <div class="blog-label z-mid">01 &middot; Rapid Execution</div>
+        <div class="blog-title z-pop">4 Flagship Builds in 1 Academic Year</div>
+        <div class="blog-excerpt z-mid">
+          Successfully built a Python voice assistant, Flipkart-style e-commerce platform,
+          finance dashboard, and the Borrow Booksy app within a single academic year.
         </div>
       </div>
 
-      <div class="blog-card fade-up" style="transition-delay:0.1s">
-        <div class="blog-label">Current Work</div>
-        <div class="blog-title">What I'm Working On</div>
-        <div class="blog-excerpt">
-          Flutter financial trackers, AI-powered video analysis, MERN stack exploration,
-          and responsive web builds. A peek inside my current project pipeline and
-          the problems I'm trying to solve.
+      <div class="blog-card fade-up" data-tilt data-tilt-max="9" style="transition-delay:0.1s">
+        <div class="blog-label z-mid">02 &middot; Campus Leadership</div>
+        <div class="blog-title z-pop">Honeywell Campus Ambassador</div>
+        <div class="blog-excerpt z-mid">
+          Bridging industry and campus at KLN College of Engineering by promoting technical
+          workshops, innovation challenges, and collaborative peer learning.
         </div>
       </div>
 
-      <div class="blog-card fade-up" style="transition-delay:0.2s">
-        <div class="blog-label">Vision</div>
-        <div class="blog-title">My Vision for Tech</div>
-        <div class="blog-excerpt">
-          Technology should make everyday life easier, smarter, and more connected.
-          My goal: blend creativity, design, and engineering to build things that
-          don't just work — they inspire.
+      <div class="blog-card fade-up" data-tilt data-tilt-max="9" style="transition-delay:0.2s">
+        <div class="blog-label z-mid">03 &middot; Research &amp; Innovation</div>
+        <div class="blog-title z-pop">Active Member &mdash; KLN IRP</div>
+        <div class="blog-excerpt z-mid">
+          Contributing to real-world product development at KLN Innovation Research Park,
+          turning student research ideas into deployed community applications.
         </div>
       </div>
     </div>
@@ -1249,8 +1839,8 @@
     <div class="contact-inner">
       <div class="contact-info fade-up">
         <p>
-          Whether you have a project in mind, want to collaborate on something interesting,
-          or just want to say hello — I'd love to hear from you.
+          Open to Frontend Developer and Python Developer internships, freelance builds,
+          and collaborative innovation projects. Feel free to reach out anytime.
         </p>
         <div class="contact-links">
           <a href="mailto:mbsuriyavijay2005@gmail.com" class="contact-link">
@@ -1261,138 +1851,263 @@
             <div class="contact-link-icon">☎</div>
             +91 90251 10743
           </a>
+          <a href="https://github.com/Suriyambvijay" target="_blank" rel="noopener" class="contact-link">
+            <div class="contact-link-icon">💻</div>
+            github.com/Suriyambvijay
+          </a>
+          <a href="suriya vijay resume.pdf" target="_blank" rel="noopener" class="contact-link">
+            <div class="contact-link-icon">📄</div>
+            View / Download Resume (PDF)
+          </a>
           <span class="contact-link">
             <div class="contact-link-icon">📍</div>
             Madurai, Tamil Nadu, India
           </span>
         </div>
       </div>
-      <form action="mailto:mbsuriyavijay2005@gmail.com"
-      method="post"
-      enctype="text/plain"
-      class="contact-form fade-up"
-      style="transition-delay:0.15s">
 
-    <div class="form-group">
-        <label>Your Name</label>
-        <input type="text" name="Name" placeholder="e.g. Priya Rajan" required>
-    </div>
+      <form class="contact-form fade-up"
+            style="transition-delay:0.15s">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" name="Name" placeholder="e.g. Priya Rajan" required>
+        </div>
 
-    <div class="form-group">
-        <label>Email Address</label>
-        <input type="email" name="Email" placeholder="you@email.com" required>
-    </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" name="Email" placeholder="you@email.com" required>
+        </div>
 
-    <div class="form-group">
-        <label>Message</label>
-        <textarea name="Message"
-                  placeholder="Tell me about your project or idea..."
-                  required></textarea>
-    </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea name="Message" placeholder="Tell me about your project or opportunity..." required></textarea>
+        </div>
 
-    <button type="submit" class="form-submit">
-        Send Message →
-    </button>
-
-      </div>
+        <button type="button" class="form-submit">
+          Send Message &rarr;
+        </button>
+      </form>
     </div>
   </div>
 </section>
 
 <!-- FOOTER -->
 <footer>
-  <span>suriya vijay </span> — Built with precision & purpose &middot; Madurai, Tamil Nadu &middot; © 2025
+  <span>Suriya Vijay M B</span> &mdash; Frontend &amp; Python Developer &middot; Madurai, Tamil Nadu &middot; &copy; 2026
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-  /* PARTICLE CANVAS */
-  const canvas = document.getElementById('bg-canvas');
-  const ctx = canvas.getContext('2d');
-  let W, H, particles = [];
+  /* 1. 3D WEBGL SCENE (Three.js with 2D canvas fallback) */
+  (function initBackground() {
+    const canvas = document.getElementById('bg-canvas');
 
-  function resize() {
-    W = canvas.width = window.innerWidth;
-    H = canvas.height = window.innerHeight;
-  }
+    if (typeof THREE !== 'undefined') {
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
 
-  function Particle() {
-    this.x = Math.random() * W;
-    this.y = Math.random() * H;
-    this.vx = (Math.random() - 0.5) * 0.3;
-    this.vy = (Math.random() - 0.5) * 0.3;
-    this.r = Math.random() * 1.2 + 0.3;
-    this.alpha = Math.random() * 0.4 + 0.1;
-  }
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.z = 28;
 
-  function initParticles() {
-    particles = [];
-    for (let i = 0; i < 90; i++) particles.push(new Particle());
-  }
+      const group = new THREE.Group();
+      scene.add(group);
 
-  function drawParticles() {
-    ctx.clearRect(0, 0, W, H);
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-      p.x += p.vx; p.y += p.vy;
-      if (p.x < 0) p.x = W;
-      if (p.x > W) p.x = 0;
-      if (p.y < 0) p.y = H;
-      if (p.y > H) p.y = 0;
+      // Primary 3D wireframe icosahedron
+      const icoGeo = new THREE.IcosahedronGeometry(7.5, 1);
+      const icoMat = new THREE.MeshBasicMaterial({
+        color: 0x00d4aa,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.14
+      });
+      const icosahedron = new THREE.Mesh(icoGeo, icoMat);
+      icosahedron.position.set(11, 1.5, -4);
+      group.add(icosahedron);
 
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(0,212,170,${p.alpha})`;
-      ctx.fill();
+      // Secondary 3D torus knot accent
+      const torusGeo = new THREE.TorusKnotGeometry(3.2, 0.7, 72, 12);
+      const torusMat = new THREE.MeshBasicMaterial({
+        color: 0x0099ff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.1
+      });
+      const torusKnot = new THREE.Mesh(torusGeo, torusMat);
+      torusKnot.position.set(-13, -5, -6);
+      group.add(torusKnot);
 
-      for (let j = i + 1; j < particles.length; j++) {
-        const q = particles[j];
-        const dx = p.x - q.x, dy = p.y - q.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 120) {
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(q.x, q.y);
-          ctx.strokeStyle = `rgba(0,212,170,${0.07 * (1 - dist / 120)})`;
-          ctx.lineWidth = 0.5;
-          ctx.stroke();
-        }
+      // 3D Starfield / Node cloud
+      const count = 420;
+      const positions = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        positions[i * 3] = (Math.random() - 0.5) * 65;
+        positions[i * 3 + 1] = (Math.random() - 0.5) * 45;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 35;
       }
+      const ptsGeo = new THREE.BufferGeometry();
+      ptsGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const ptsMat = new THREE.PointsMaterial({
+        color: 0x00d4aa,
+        size: 0.14,
+        transparent: true,
+        opacity: 0.55
+      });
+      const points = new THREE.Points(ptsGeo, ptsMat);
+      scene.add(points);
+
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const scrollRatio = window.scrollY / Math.max(1, document.body.scrollHeight - window.innerHeight);
+
+        icosahedron.rotation.x += 0.0022;
+        icosahedron.rotation.y += 0.003;
+        torusKnot.rotation.x -= 0.002;
+        torusKnot.rotation.y += 0.0025;
+
+        points.rotation.y += 0.0005;
+        points.rotation.x = scrollRatio * 0.4;
+
+        group.rotation.y += (mouseX * 0.18 - group.rotation.y) * 0.04;
+        group.rotation.x += (-mouseY * 0.14 - group.rotation.x) * 0.04;
+
+        renderer.render(scene, camera);
+      }
+      animate();
+      return;
     }
-    requestAnimationFrame(drawParticles);
-  }
 
-  resize();
-  initParticles();
-  drawParticles();
-  window.addEventListener('resize', () => { resize(); initParticles(); });
-
-  /* SCROLL ANIMATIONS */
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add('visible');
-        /* skill bars */
-        e.target.querySelectorAll('.skill-bar').forEach(bar => {
-          bar.style.width = bar.dataset.width + '%';
-        });
-        /* counter */
-        e.target.querySelectorAll('[data-count]').forEach(el => {
-          const target = parseInt(el.dataset.count);
-          let count = 0;
-          const step = Math.max(1, Math.floor(target / 30));
-          const t = setInterval(() => {
-            count = Math.min(count + step, target);
-            el.textContent = count + (target === 1 ? '' : '+');
-            if (count >= target) clearInterval(t);
-          }, 40);
-        });
+    // Fallback 2D particle network if offline
+    const ctx = canvas.getContext('2d');
+    let W, H, particles = [];
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    function Particle() {
+      this.x = Math.random() * W;
+      this.y = Math.random() * H;
+      this.vx = (Math.random() - 0.5) * 0.35;
+      this.vy = (Math.random() - 0.5) * 0.35;
+      this.r = Math.random() * 1.3 + 0.4;
+      this.alpha = Math.random() * 0.4 + 0.12;
+    }
+    function initParticles() {
+      particles = [];
+      for (let i = 0; i < 85; i++) particles.push(new Particle());
+    }
+    function drawParticles() {
+      ctx.clearRect(0, 0, W, H);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+        if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(0,212,170,${p.alpha})`;
+        ctx.fill();
       }
+      requestAnimationFrame(drawParticles);
+    }
+    resize();
+    initParticles();
+    drawParticles();
+    window.addEventListener('resize', () => { resize(); initParticles(); });
+  })();
+
+  /* 2. 3D PERSPECTIVE TILT & CURSOR SPOTLIGHT */
+  document.querySelectorAll('[data-tilt]').forEach((card) => {
+    const maxTilt = parseFloat(card.dataset.tiltMax || '10');
+
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const px = (x / rect.width) - 0.5;
+      const py = (y / rect.height) - 0.5;
+
+      const rotX = (-py * maxTilt).toFixed(2);
+      const rotY = (px * maxTilt).toFixed(2);
+
+      card.style.setProperty('--mx', `${x}px`);
+      card.style.setProperty('--my', `${y}px`);
+      card.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(6px)`;
+    });
+
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+    });
+  });
+
+  /* 3. SCROLL REVEAL, SKILL BARS & COUNTERS */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('visible');
+
+      entry.target.querySelectorAll('.skill-bar').forEach((bar) => {
+        bar.style.width = bar.dataset.width + '%';
+      });
+
+      entry.target.querySelectorAll('[data-count]').forEach((el) => {
+        if (el.dataset.counted) return;
+        el.dataset.counted = 'true';
+        const target = parseInt(el.dataset.count, 10);
+        const suffix = el.dataset.suffix || '';
+        let count = 0;
+        const t = setInterval(() => {
+          count = Math.min(count + 1, target);
+          el.textContent = count + suffix;
+          if (count >= target) clearInterval(t);
+        }, 70);
+      });
     });
   }, { threshold: 0.15 });
 
-  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
-  document.querySelectorAll('.stats-bar').forEach(el => observer.observe(el));
-</script>
+  document.querySelectorAll('.fade-up, .stats-bar').forEach((el) => observer.observe(el));
 
+  /* 4. PROJECT CATEGORY FILTERS */
+  document.querySelectorAll('.filter-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      document.querySelectorAll('.project-card').forEach((card) => {
+        const match = filter === 'all' || card.dataset.category === filter;
+        card.classList.toggle('hidden', !match);
+        if (match) card.classList.add('visible');
+      });
+    });
+  });
+
+  /* 5. CONTACT FORM */
+  const contactForm = document.querySelector('.contact-form');
+  contactForm.querySelector('.form-submit').addEventListener('click', () => {
+    if (!contactForm.reportValidity()) return;
+
+    const name = contactForm.elements.Name.value.trim();
+    const email = contactForm.elements.Email.value.trim();
+    const message = contactForm.elements.Message.value.trim();
+    const subject = `Portfolio contact from ${name}`;
+    const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
+    const mailto = `mailto:mbsuriyavijay2005@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    window.location.href = mailto;
+  });
+</script>
 </body>
 </html>
